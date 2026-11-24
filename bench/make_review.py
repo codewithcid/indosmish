@@ -20,6 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from indosmish.data.schema import dedup_key, normalize_text  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from generate import accept  # noqa: E402  (re-screen: filters may have tightened since generation)
+
 CAND = ROOT / "bench" / "data" / "candidates.jsonl"
 POOL = ROOT / "bench" / "data" / "review_pool.jsonl"
 TEMPLATE = ROOT / "bench" / "review" / "template.html"
@@ -43,10 +46,13 @@ def main() -> None:
     v0_keys = {dedup_key(t) for t in v0.text.astype(str)}
     v0_sh = [shingles(k) for k in v0_keys if len(k) > 20]
 
-    kept, dropped = [], {"exact": 0, "near": 0, "v0-overlap": 0}
+    kept, dropped = [], {"filter": 0, "exact": 0, "near": 0, "v0-overlap": 0}
     by_subset: dict[str, list[tuple[str, set[str]]]] = {}
     for r in rows:
         r["text"] = normalize_text(r["text"])
+        if accept(r["text"], r["subset"]):
+            dropped["filter"] += 1
+            continue
         key = dedup_key(r["text"])
         sh = shingles(key)
         seen = by_subset.setdefault(r["subset"], [])
@@ -62,9 +68,17 @@ def main() -> None:
         seen.append((key, sh))
         kept.append(r)
 
+    # Hold back subsets still being generated: blind review is meaningless if only one class is present.
+    ready = [s for s in sorted({r["subset"] for r in kept})
+             if all(sum(1 for r in kept if r["subset"] == s and r["label"] == l) >= 100
+                    for l in ("ham", "spam", "smishing"))]
+    held = sorted({r["subset"] for r in kept} - set(ready))
+    if held:
+        print(f"held back (generation incomplete): {held}")
+
     rng = random.Random(42)
     order = []
-    for sub in sorted({r["subset"] for r in kept}):
+    for sub in ready:
         part = [r for r in kept if r["subset"] == sub]
         part.sort(key=lambda r: r["id"])  # stable base order, then seeded shuffle
         rng.shuffle(part)

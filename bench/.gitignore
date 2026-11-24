@@ -3,3 +3,4 @@ data/candidates.jsonl
 data/review_pool.jsonl
 data/*.log
 review/review.html
+data/release_SIMULATED/

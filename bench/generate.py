@@ -42,14 +42,14 @@ GENERATORS = {
 }
 
 # Real brands / agencies the generators sometimes emit despite instructions -> auto-reject (fictional-only policy).
-REAL_BRANDS = re.compile(r"(" + "|".join([
+REAL_BRANDS = re.compile(r"\b(" + "|".join([
     "sbi", "hdfc", "icici", "axis bank", "kotak", "canara", "federal bank", "south indian bank", "paytm", "phonepe",
     "phone pe", "gpay", "google pay", "bhim", "amazon", "flipkart", "myntra", "meesho", "swiggy", "zomato",
     "airtel", "jio", "vodafone", "bsnl", "kseb", "irctc", "dream11", "big bazaar", "d-mart", "dmart", "reliance",
     "tata", "royal enfield", "honda", "hero", "bajaj", "maruti", "ola", "uber", "rapido", "lic", "whatsapp",
     "facebook", "instagram", "fedex", "dhl", "blue dart", "india post", "netflix", "hotstar", "ybl", "okaxis",
     "oksbi", "okicici",
-]) + r")", re.I)
+]) + r")\b", re.I)
 
 # A few very common function words per language: a Latin-script Indic message must contain at least one,
 # otherwise it is plain English and belongs in no Indic subset.
@@ -233,6 +233,8 @@ def counts_so_far() -> dict[tuple[str, str], int]:
     if OUT.exists():
         for line in OUT.read_text(encoding="utf-8").splitlines():
             r = json.loads(line)
+            if accept(r["text"], r["subset"]):  # filters tightened since it was written -> don't count it
+                continue
             c[(r["subset"], r["label"])] = c.get((r["subset"], r["label"]), 0) + 1
     return c
 
@@ -264,7 +266,10 @@ def main() -> None:
             extra = ("Mix personal chats (~half) with genuine transactional/service alerts (~half); several "
                      "should look urgent or contain links/amounts yet be clearly genuine.\n")
         else:
-            extra = "Several should contain links or call-to-action numbers, as real promotions do.\n"
+            # v1.1 (probe 2026-11-24): v1 wording made 94% of spam carry a URL and 87% an "!" -> surface shortcut.
+            extra = ("Mix call-to-action styles: only about a third include a link; others give a shop address, "
+                     "a phone number, 'reply YES', a promo code, or no call-to-action at all. Most real promos are "
+                     "matter-of-fact - use exclamation marks in at most a quarter of the messages.\n")
         return scen, PROMPT.format(n=n, register=SUBSETS[subset], class_def=CLASS_DEF[label],
                                    scenarios="; ".join(scen), extra=extra, pfield=pfield)
 
