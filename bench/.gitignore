@@ -1,0 +1,5 @@
+# generated / in-progress artifacts (regenerate with make_review.py; final data committed at build step)
+data/candidates.jsonl
+data/review_pool.jsonl
+data/*.log
+review/review.html

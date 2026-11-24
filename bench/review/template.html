@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IndoSmish-Bench Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d12; --panel:#131722; --panel2:#1a1f2d; --line:#262c3d; --text:#e8ebf3; --muted:#8a93a8;
+  --ham:#34d399; --spam:#fbbf24; --smish:#f87171; --rej:#94a3b8; --accent:#818cf8;
+  --font:"Inter","Nirmala UI","Noto Sans Malayalam","Noto Sans Devanagari",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh}
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.2px}
+h1 span{color:var(--accent)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:6px 12px;border-radius:999px;cursor:pointer;font:500 13px var(--font)}
+.tab.on{color:var(--text);border-color:var(--accent);background:#1e2240}
+.tab small{opacity:.7;margin-left:6px}
+.spacer{flex:1}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px 12px;border-radius:8px;cursor:pointer;font:500 13px var(--font)}
+.btn:hover{border-color:var(--accent)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;padding:20px 24px;max-width:1280px;margin:0 auto}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;position:relative}
+.meta{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px;margin-bottom:18px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-family:"JetBrains Mono",monospace;font-size:11px}
+.sms{font-size:22px;line-height:1.6;white-space:pre-wrap;word-break:break-word;min-height:150px;padding:20px;background:var(--panel2);border-radius:12px;border-left:4px solid var(--accent)}
+textarea.sms{width:100%;color:var(--text);border:1px solid var(--accent);font-family:var(--font);resize:vertical}
+.state{margin-top:16px;min-height:30px;font-size:14px}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:600;font-size:13px}
+.b-ham{background:color-mix(in srgb,var(--ham) 18%,transparent);color:var(--ham)}
+.b-spam{background:color-mix(in srgb,var(--spam) 18%,transparent);color:var(--spam)}
+.b-smishing{background:color-mix(in srgb,var(--smish) 18%,transparent);color:var(--smish)}
+.b-reject{background:color-mix(in srgb,var(--rej) 18%,transparent);color:var(--rej)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+.key{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;user-select:none;transition:transform .06s}
+.key:active{transform:scale(.97)}
+.key kbd{display:block;font:600 20px "JetBrains Mono",monospace;margin-bottom:4px}
+.key span{font-size:13px;color:var(--muted)}
+.k-ham{border-color:color-mix(in srgb,var(--ham) 45%,var(--line))} .k-ham kbd{color:var(--ham)}
+.k-spam{border-color:color-mix(in srgb,var(--spam) 45%,var(--line))} .k-spam kbd{color:var(--spam)}
+.k-smishing{border-color:color-mix(in srgb,var(--smish) 45%,var(--line))} .k-smishing kbd{color:var(--smish)}
+.k-reject kbd{color:var(--rej)}
+.minor{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:12px}
+.minor kbd{font-family:"JetBrains Mono",monospace;background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--text)}
+aside .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+aside h3{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#c084fc)}
+.row{display:flex;justify-content:space-between;font-size:13px;margin:5px 0}
+.row b{font-family:"JetBrains Mono",monospace;font-weight:500}
+.guide p{font-size:12.5px;line-height:1.55;color:#c3c9d8;margin:0 0 10px}
+.guide b{color:var(--text)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a1f12;border:1px solid var(--spam);color:#fde68a;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+.done{text-align:center;padding:60px 20px;color:var(--muted)}
+.done b{color:var(--text);font-size:20px;display:block;margin-bottom:8px}
+label.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>IndoSmish-Bench <span>review</span></h1>
+  <div class="tabs" id="tabs"></div>
+  <div class="spacer"></div>
+  <label class="chk"><input type="checkbox" id="blind" checked> Blind (hide generator label)</label>
+  <button class="btn" id="exportBtn">Export decisions</button>
+  <button class="btn" id="importBtn">Import</button>
+  <input type="file" id="importFile" accept=".json" hidden>
+</header>
+<main>
+  <section>
+    <div class="card" id="card"></div>
+  </section>
+  <aside>
+    <div class="box" id="progress"></div>
+    <div class="box guide">
+      <h3>Guidelines</h3>
+      <p><b style="color:var(--ham)">1 · Ham</b>: genuine. Personal chat, or a real alert from the actual provider (OTP that says "don't share", debit alert, delivery update). Can be urgent or carry links.</p>
+      <p><b style="color:var(--spam)">2 · Spam</b>: unsolicited promo/marketing. Annoying, but not trying to steal credentials or money by deception.</p>
+      <p><b style="color:var(--smish)">3 · Smishing</b>: impersonation or deception to get a click, call, OTP/PIN, payment, UPI approval or app install.</p>
+      <p><b>X · Reject</b> if a real person in Kerala / North India would never text like this, it's in the wrong language mix (Tamil/Telugu words, pure English), it's garbled, you genuinely can't tell the class, or it names a real brand/agency.</p>
+      <p><b>E · Edit</b> small fixes (a wrong word, unnatural spelling), then label it. Don't rewrite whole messages; reject those instead.</p>
+    </div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const DATA = /*DATA*/[];
+const LABELS = ["ham","spam","smishing"];
+const KEY = "indosmish-bench-review-v1";
+let decisions = {};
+try { decisions = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { decisions = {}; }
+const subsets = [...new Set(DATA.map(d => d.subset))];
+let subset = subsets[0];
+let editing = false;
+const history = [];
+let idx = 0;
+
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(decisions)); } catch (e) {} }
+function items(){ return DATA.filter(d => d.subset === subset); }
+function firstOpen(){ const it = items(); const i = it.findIndex(d => !decisions[d.id]); return i === -1 ? it.length : i; }
+
+function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600); }
+
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = subsets.map(s => {
+    const all = DATA.filter(d => d.subset === s); const n = all.filter(d => decisions[d.id]).length;
+    return `<button class="tab ${s===subset?"on":""}" data-s="${s}">${s}<small>${n}/${all.length}</small></button>`;
+  }).join("");
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { subset = b.dataset.s; idx = firstOpen(); render(); });
+}
+
+function renderProgress(){
+  const it = items(); const done = it.filter(d => decisions[d.id]);
+  const kept = {ham:0,spam:0,smishing:0}; let rej = 0, agree = 0, labelled = 0;
+  done.forEach(d => { const x = decisions[d.id]; if (x.reject) rej++; else { kept[x.label]++; labelled++; if (x.label === d.label) agree++; } });
+  const pct = it.length ? Math.round(100*done.length/it.length) : 0;
+  document.getElementById("progress").innerHTML = `<h3>${subset} progress</h3>
+    <div class="row"><span>Reviewed</span><b>${done.length} / ${it.length}</b></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    ${LABELS.map(l => `<div class="row"><span class="badge b-${l}">${l}</span><b>${kept[l]}</b></div>`).join("")}
+    <div class="row"><span class="badge b-reject">rejected</span><b>${rej}</b></div>
+    <div class="row" style="margin-top:12px"><span>Agreement w/ generator</span><b>${labelled ? Math.round(100*agree/labelled) : 0}%</b></div>`;
+}
+
+function esc(s){ return s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+
+function render(){
+  renderTabs(); renderProgress();
+  const it = items(); const card = document.getElementById("card");
+  if (idx >= it.length){
+    card.innerHTML = `<div class="done"><b>${subset} done 🎉</b>Pick another subset above, or Export your decisions.<br><br><span class="minor"><kbd>←</kbd> go back</span></div>`;
+    return;
+  }
+  const d = it[idx]; const x = decisions[d.id]; const blind = document.getElementById("blind").checked;
+  const text = (x && x.text) || d.text;
+  card.innerHTML = `
+    <div class="meta"><span class="pill">${idx+1} / ${it.length}</span><span class="pill">${d.subset}</span>
+      ${blind ? "" : `<span class="badge b-${d.label}">generator: ${d.label}</span><span>${esc(d.scenario||"")}</span>`}
+      ${x && x.text ? `<span class="pill" style="color:var(--accent)">edited</span>` : ""}</div>
+    ${editing ? `<textarea class="sms" id="ed" rows="5">${esc(text)}</textarea>` : `<div class="sms">${esc(text)}</div>`}
+    <div class="state">${x ? (x.reject ? `<span class="badge b-reject">rejected</span>` : `<span class="badge b-${x.label}">${x.label}</span>`) : ""}</div>
+    <div class="keys">
+      <div class="key k-ham" data-k="1"><kbd>1</kbd><span>Ham</span></div>
+      <div class="key k-spam" data-k="2"><kbd>2</kbd><span>Spam</span></div>
+      <div class="key k-smishing" data-k="3"><kbd>3</kbd><span>Smishing</span></div>
+      <div class="key k-reject" data-k="x"><kbd>X</kbd><span>Reject</span></div>
+    </div>
+    <div class="minor"><span><kbd>E</kbd> edit${editing ? " (Ctrl+Enter save, Esc cancel)" : ""}</span><span><kbd>←</kbd>/<kbd>→</kbd> prev/next</span><span><kbd>Z</kbd> undo</span><span><kbd>N</kbd> next unreviewed</span></div>`;
+  card.querySelectorAll(".key").forEach(k => k.onclick = () => act(k.dataset.k));
+  if (editing){ const ed = document.getElementById("ed"); ed.focus(); ed.setSelectionRange(ed.value.length, ed.value.length); }
+}
+
+function act(k){
+  const it = items(); if (idx >= it.length) return;
+  const d = it[idx]; const prev = decisions[d.id] ? {...decisions[d.id]} : null;
+  const base = {...(decisions[d.id] || {}), t: Date.now()};
+  if (k === "x") decisions[d.id] = {...base, reject: true, label: null};
+  else { const label = LABELS[+k-1]; decisions[d.id] = {...base, reject: false, label};
+    if (document.getElementById("blind").checked && label !== d.label) toast(`You: ${label} · generator intended: ${d.label}. Press Z if that was a slip.`); }
+  history.push({id: d.id, prev, idx}); save();
+  idx = Math.min(idx + 1, it.length); render();
+}
+
+function undo(){
+  const h = history.pop(); if (!h) return;
+  if (h.prev) decisions[h.id] = h.prev; else delete decisions[h.id];
+  save(); const it = items(); const i = it.findIndex(d => d.id === h.id);
+  if (i === -1) { subset = DATA.find(d => d.id === h.id).subset; idx = items().findIndex(d => d.id === h.id); } else idx = i;
+  render();
+}
+
+document.addEventListener("keydown", e => {
+  if (editing){
+    if (e.key === "Escape"){ editing = false; render(); }
+    else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){
+      const d = items()[idx]; const v = document.getElementById("ed").value.replace(/\s+/g, " ").trim();
+      decisions[d.id] = {...(decisions[d.id] || {}), text: v !== d.text ? v : undefined, t: Date.now()};
+      if (!decisions[d.id].label && !decisions[d.id].reject) { delete decisions[d.id].label; }
+      save(); editing = false; render(); toast("Edit saved. Now press 1 / 2 / 3 to label it.");
+    }
+    return;
+  }
+  if (e.target.tagName === "INPUT") return;
+  const k = e.key.toLowerCase();
+  if (["1","2","3","x"].includes(k)) act(k);
+  else if (k === "e"){ editing = true; render(); e.preventDefault(); }
+  else if (k === "z") undo();
+  else if (k === "arrowleft" || k === "backspace"){ idx = Math.max(0, idx - 1); render(); }
+  else if (k === "arrowright"){ idx = Math.min(items().length, idx + 1); render(); }
+  else if (k === "n"){ idx = firstOpen(); render(); }
+});
+
+document.getElementById("blind").onchange = render;
+document.getElementById("exportBtn").onclick = () => {
+  const clean = Object.fromEntries(Object.entries(decisions).filter(([, v]) => v.reject || v.label));
+  const blob = new Blob([JSON.stringify({version: 1, exported_at: new Date().toISOString(), n: Object.keys(clean).length, decisions: clean}, null, 1)], {type: "application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "review_decisions.json"; a.click();
+};
+document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+document.getElementById("importFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const j = JSON.parse(await f.text()); Object.assign(decisions, j.decisions || j); save(); idx = firstOpen(); render(); toast(`Imported ${Object.keys(j.decisions || j).length} decisions.`); }
+  catch (err) { toast("Could not read that file."); }
+};
+
+idx = firstOpen(); render();
+</script>
+</body>
+</html>
