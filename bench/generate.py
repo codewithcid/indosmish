@@ -185,7 +185,7 @@ def accept(text: str, subset: str) -> str | None:
 
 
 def make_caller(model: str):
-    from openai import OpenAI, RateLimitError, APIStatusError
+    from openai import APIConnectionError, APIStatusError, OpenAI, RateLimitError
 
     key = os.environ.get("GROQ_API_KEY")
     if not key:
@@ -194,7 +194,7 @@ def make_caller(model: str):
     extra = {"reasoning_effort": "low"} if "gpt-oss" in model else {"reasoning_format": "hidden"}
 
     def call(prompt: str) -> str:
-        for attempt in range(8):
+        for attempt in range(60):  # free-tier TPM/TPD limits can mean many waits in a row
             try:
                 r = client.chat.completions.create(
                     model=model, temperature=0.95, top_p=0.95,
@@ -211,6 +211,9 @@ def make_caller(model: str):
             except APIStatusError as e:
                 print(f"    [{model}] API error {e.status_code}: {str(e)[:160]}; retrying")
                 time.sleep(10)
+            except APIConnectionError as e:  # includes APITimeoutError
+                print(f"    [{model}] connection/timeout ({type(e).__name__}); retrying in 20s")
+                time.sleep(20)
         raise RuntimeError("exhausted retries")
 
     return call
