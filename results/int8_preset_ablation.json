@@ -1,0 +1,62 @@
+{
+  "pertensor_s8_mm+gather": {
+    "macro_f1": 0.879,
+    "smishing_recall": 0.777,
+    "size_mb": 62.2,
+    "macro_f1_by_lang": {
+      "en": 0.841,
+      "hi": 0.922,
+      "ml": 0.333
+    }
+  },
+  "perchannel_s8_mm+gather": {
+    "macro_f1": 0.798,
+    "smishing_recall": 0.466,
+    "size_mb": 62.2,
+    "macro_f1_by_lang": {
+      "en": 0.687,
+      "hi": 0.902,
+      "ml": 0.333
+    }
+  },
+  "perchannel_s8_matmul": {
+    "macro_f1": 0.797,
+    "smishing_recall": 0.466,
+    "size_mb": 139.2,
+    "macro_f1_by_lang": {
+      "en": 0.685,
+      "hi": 0.903,
+      "ml": 0.333
+    }
+  },
+  "perchannel_s8_gather": {
+    "macro_f1": 0.895,
+    "smishing_recall": 0.806,
+    "size_mb": 57.2,
+    "macro_f1_by_lang": {
+      "en": 0.862,
+      "hi": 0.93,
+      "ml": 0.333
+    }
+  },
+  "pertensor_u8_mm+gather": {
+    "macro_f1": 0.864,
+    "smishing_recall": 0.728,
+    "size_mb": 62.2,
+    "macro_f1_by_lang": {
+      "en": 0.82,
+      "hi": 0.915,
+      "ml": 0.333
+    }
+  },
+  "perchannel_u8_mm+gather": {
+    "macro_f1": 0.88,
+    "smishing_recall": 0.786,
+    "size_mb": 62.2,
+    "macro_f1_by_lang": {
+      "en": 0.84,
+      "hi": 0.928,
+      "ml": 0.333
+    }
+  }
+}

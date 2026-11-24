@@ -1,0 +1,72 @@
+{
+  "fp32": {
+    "macro_f1": 0.895,
+    "smishing_recall": 0.796,
+    "size_mb": 134.1,
+    "macro_f1_by_lang": {
+      "en": 0.861,
+      "hi": 0.93,
+      "ml": 0.333
+    }
+  },
+  "matmul_only": {
+    "macro_f1": 0.877,
+    "smishing_recall": 0.757,
+    "size_mb": 139.2,
+    "macro_f1_by_lang": {
+      "en": 0.839,
+      "hi": 0.92,
+      "ml": 0.333
+    }
+  },
+  "gather_only": {
+    "macro_f1": 0.895,
+    "smishing_recall": 0.806,
+    "size_mb": 57.2,
+    "macro_f1_by_lang": {
+      "en": 0.862,
+      "hi": 0.93,
+      "ml": 0.333
+    }
+  },
+  "matmul_gather": {
+    "macro_f1": 0.879,
+    "smishing_recall": 0.777,
+    "size_mb": 62.2,
+    "macro_f1_by_lang": {
+      "en": 0.841,
+      "hi": 0.922,
+      "ml": 0.333
+    }
+  },
+  "ort_default": {
+    "macro_f1": 0.879,
+    "smishing_recall": 0.777,
+    "size_mb": 62.2,
+    "macro_f1_by_lang": {
+      "en": 0.841,
+      "hi": 0.922,
+      "ml": 0.333
+    }
+  },
+  "optimum_avx2_pc": {
+    "macro_f1": 0.768,
+    "smishing_recall": 0.447,
+    "size_mb": 62.4,
+    "macro_f1_by_lang": {
+      "en": 0.752,
+      "hi": 0.782,
+      "ml": 0.333
+    }
+  },
+  "optimum_avx512_pc": {
+    "macro_f1": 0.654,
+    "smishing_recall": 0.165,
+    "size_mb": 62.4,
+    "macro_f1_by_lang": {
+      "en": 0.614,
+      "hi": 0.697,
+      "ml": 0.333
+    }
+  }
+}
